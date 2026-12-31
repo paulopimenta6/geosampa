@@ -234,10 +234,32 @@ gs_mapa_leaflet <- function(resultado, ponto, raio_m) {
                  "border-color" = "rgba(0,0,0,0.5)"),
     textsize = "12px", direction = "auto", sticky = TRUE)
 
-  mapa <- leaflet::leaflet() |>
-    leaflet::addProviderTiles("OpenStreetMap.Mapnik", group = "OSM") |>
-    leaflet::addProviderTiles("CartoDB.Positron", group = "CartoDB") |>
-    leaflet::addProviderTiles("Esri.WorldImagery", group = "Satélite")
+chave_carto <- trimws(Sys.getenv("CARTO_BASEMAPS_KEY"))
+bases <- "OSM"
+
+mapa <- leaflet::leaflet() |>
+  leaflet::addProviderTiles("OpenStreetMap.Mapnik", group = "OSM")
+
+if (nzchar(chave_carto)) {
+  mapa <- leaflet::addTiles(
+    mapa,
+    urlTemplate = paste0(
+      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=",
+      utils::URLencode(chave_carto, reserved = TRUE)
+    ),
+    attribution = paste0(
+      '&copy; <a href="https://www.openstreetmap.org/copyright">',
+      'OpenStreetMap contributors</a>, ',
+      '&copy; <a href="https://carto.com/attributions">CARTO</a>'
+    ),
+    group = "CartoDB",
+    options = leaflet::tileOptions(maxZoom = 20)
+  )
+  bases <- c(bases, "CartoDB")
+}
+
+mapa <- leaflet::addProviderTiles(mapa, "Esri.WorldImagery", group = "Satélite")
+bases <- c(bases, "Satélite")
   if (rotulos$tipo_distancia == "manhattan") {
     origem <- sf::st_sfc(sf::st_point(c(ponto$longitude, ponto$latitude)),
                          crs = gs_epsg$wgs84)
@@ -293,7 +315,7 @@ gs_mapa_leaflet <- function(resultado, ponto, raio_m) {
         raio_m, nrow(resultado), aviso),
       position = "topright") |>
     leaflet::addLayersControl(
-      baseGroups = c("OSM", "CartoDB", "Satélite"),
+      baseGroups = bases,
       overlayGroups = c("Serviços", rotulos$grupo, "Ponto de interesse"),
       options = leaflet::layersControlOptions(collapsed = FALSE)
     )
