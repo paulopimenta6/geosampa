@@ -4,3 +4,12 @@ data/
 # Saídas geradas pelas análises e relatórios
 saidas/
 relatorios/
+
+# Mapas gerados na pasta de saída do projeto
+/mapas/
+
+# Credenciais e variáveis de ambiente locais
+.Renviron
+.env
+.env.local
+.env.*.local

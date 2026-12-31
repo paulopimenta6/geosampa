@@ -418,6 +418,10 @@ executadas para esse resultado.
 
 Depois de obter `proximos`, você pode criar dois tipos de mapa.
 
+Os exemplos salvam os arquivos em `mapas/` na raiz do projeto. A função cria
+a pasta ao salvar o primeiro mapa. O Git ignora essa pasta e seus arquivos
+auxiliares, por isso você precisa gerar os mapas após clonar o projeto.
+
 Ambos informam a métrica de distância usada na consulta. Para Manhattan, o
 limite é um losango construído em EPSG:31983 e transformado para exibição.
 Para rede viária, o círculo é apenas uma referência de distância em linha
@@ -454,6 +458,39 @@ Abra o mapa no navegador por HTTP local, conforme as instruções abaixo. Você
 poderá aproximar, afastar e clicar nos pontos para ver detalhes. Os mapas-base
 online precisam de internet: mesmo um HTML autocontido, com JavaScript e CSS
 embutidos, continua buscando os tiles nos serviços externos.
+
+#### Camada CartoDB opcional
+
+Sem a chave do CARTO, o mapa interativo oferece **OSM** e **Satélite**.
+Para incluir **CartoDB**, abra ou crie o arquivo `.Renviron` na raiz do
+projeto e adicione a linha abaixo, substituindo o exemplo fictício pela sua
+chave. Guarde a chave fora dos scripts.
+
+```text
+CARTO_BASEMAPS_KEY=SUA_CHAVE_FICTICIA
+```
+
+Reinicie o R na raiz do projeto e gere o mapa novamente. Para conferir se a
+variável foi carregada sem exibir seu valor, execute
+`nzchar(trimws(Sys.getenv("CARTO_BASEMAPS_KEY")))`. O resultado `TRUE` indica
+que a variável tem conteúdo. A validade da chave depende do serviço.
+
+**Antes de compartilhar o HTML**, lembre que a URL dos tiles do CARTO inclui
+a chave no arquivo, mesmo quando a camada selecionada é OSM. O Git ignora
+`.Renviron` e `mapas/`, mas isso não oculta a chave de quem recebe o HTML.
+Com `proximos` já carregado, gere uma cópia sem a chave em um novo arquivo.
+
+```r
+Sys.unsetenv("CARTO_BASEMAPS_KEY")
+gs_mapa_servicos(
+  proximos,
+  interativo = TRUE,
+  salvar = "mapas/ubs_para_compartilhar.html"
+)
+```
+
+Compartilhe apenas a nova cópia. O comando remove a variável da sessão atual
+e mantém o `.Renviron` intacto. Reinicie o R para voltar a usar a chave.
 
 #### Abrir mapas HTML por HTTP local
 

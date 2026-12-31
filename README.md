@@ -132,6 +132,11 @@ Para mapas interativos HTML, siga as instruções de
 com o servidor vinculado somente a `127.0.0.1`. Os mapas-base online precisam
 de internet; servir o HTML localmente não garante a disponibilidade dos tiles.
 
+A camada **CartoDB** é opcional. Para ativá-la, configure `CARTO_BASEMAPS_KEY`
+no seu `.Renviron` local. **O HTML gerado com a chave contém o valor dela**,
+mesmo se você usar outra camada. Antes de compartilhar o mapa, siga as
+[instruções para exportar sem a chave](DOCUMENTACAO.md#camada-cartodb-opcional).
+
 ## Prefere usar um CEP?
 
 Depois de baixar ao menos uma camada, use um CEP no lugar das coordenadas:
@@ -239,7 +244,7 @@ As opções do comando de lote são detalhadas no [manual completo](DOCUMENTACAO
 | `R/` | Funções do projeto. |
 | `scripts/` | Comandos para preparar o ambiente, baixar dados e analisar lotes. |
 | `data/` | Dados baixados do GeoSampa. Não acompanha uma clonagem nova e é ignorada pelo Git. |
-| `mapas/` | Mapas salvos manualmente. |
+| `mapas/` | Mapas gerados localmente e arquivos auxiliares. O Git ignora essa pasta na raiz do projeto. |
 | `saidas/` | Relatórios, tabelas, gráficos e geometrias gerados pelas análises. É ignorada pelo Git. |
 | `tests/` | Testes automatizados do projeto. |
 
